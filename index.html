@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="use-iframe" content="true" />
+<meta name="html-box-height-mode" content="auto" />
+<meta name="description" content="Interactive Public App module selector for GitHub Pages." />
+<title>ISV Onboarding Module Selector</title>
+<style>
+:root{
+--bg:#ffffff;
+--paper:#ffffff;
+--ink:#1f2329;
+--ink-2:#51565d;
+--ink-3:#8f959e;
+--line:#dee0e3;
+--line-soft:#eff0f1;
+--hover:#f5f6f7;
+--accent:#1456f0;
+--accent-soft:#eaf1ff;
+--teal:#2ea043;
+--teal-soft:#e8f5ec;
+--hdr-blue:#C6D9F1;
+--sub-grey:#E7E6E6;
+--row-yellow:#FFFFFF;
+}
+:root{
+--w10-bg:#c47f00;
+--w10-fg:#FFFFFF;
+--w3-bg:#6c3ec1;
+--w3-fg:#FFFFFF;
+--w2-bg:#4a7fc1;
+--w2-fg:#FFFFFF;
+--w1-bg:#D9D9D9;
+--w1-fg:#595959;
+--wq-bg:#F2F2F2;
+--wq-fg:#7a7a7a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto;height:auto!important;min-height:0!important;overflow:visible!important}
+body{
+font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+background:var(--bg);
+color:var(--ink);
+line-height:1.6;
+-webkit-font-smoothing:antialiased;
+font-size:15px;
+height:auto!important;
+min-height:0!important;
+overflow:visible!important;
+}
+.doc{max-width:860px;margin:0 auto;padding:40px 28px 28px}
+.doc-title{font-size:30px;font-weight:800;letter-spacing:-.4px;color:var(--ink);margin-bottom:8px}
+.doc-lead{color:var(--ink-2);font-size:15px;max-width:660px;margin-bottom:6px}
+.doc-meta{color:var(--ink-3);font-size:13px;margin-bottom:26px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.doc-meta a{color:var(--accent);text-decoration:none}
+.doc-meta a:hover{text-decoration:underline}
+.steps{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:30px;font-size:13.5px}
+.steps .s{display:flex;align-items:center;gap:8px;color:var(--ink-3);font-weight:600}
+.steps .s .n{width:22px;height:22px;border-radius:50%;background:var(--line-soft);color:var(--ink-3);display:grid;place-items:center;font-size:12px;font-weight:700}
+.steps .s.active{color:var(--ink)}
+.steps .s.active .n{background:var(--accent);color:#fff}
+.steps .s.done .n{background:var(--teal);color:#fff}
+.steps .sep{color:var(--line);font-size:14px}
+h2.sec-h{font-size:20px;font-weight:800;letter-spacing:-.2px;margin:0 0 4px}
+.sec-desc{color:var(--ink-2);font-size:14px;margin-bottom:18px}
+.panel{animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hidden{display:none !important}
+.group{border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden;background:var(--paper)}
+#groupList{
+height:auto;
+overflow:visible;
+padding-right:0;
+margin-right:0;
+}
+.group-head{display:flex;align-items:center;gap:11px;padding:14px 18px;cursor:pointer;user-select:none;transition:background .15s}
+.group-head:hover{background:var(--hover)}
+.group-head .caret{color:var(--ink-3);transition:transform .2s;font-size:12px}
+.group.collapsed .caret{transform:rotate(-90deg)}
+.group.collapsed .group-body{display:none}
+.group-head .g-name{font-weight:700;font-size:15px}
+.group-head .g-count{margin-left:auto;font-size:12px;color:var(--ink-3);background:var(--line-soft);padding:2px 9px;border-radius:999px}
+.group-body{border-top:1px solid var(--line-soft)}
+.isv-row{display:block;padding:12px 18px 12px 44px;position:relative;cursor:pointer;border-bottom:1px solid var(--line-soft);transition:background .13s}
+.isv-row:last-child{border-bottom:none}
+.isv-row:hover{background:var(--accent-soft)}
+.isv-row::before{content:"";position:absolute;left:18px;top:15px;width:15px;height:15px;border-radius:50%;border:2px solid var(--line);transition:.15s}
+.isv-row:hover::before{border-color:var(--accent)}
+.isv-row.selected{background:var(--accent-soft)}
+.isv-row.selected::before{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px #fff}
+.isv-row .r-name{font-weight:600;font-size:14.5px;color:var(--ink)}
+.isv-row .r-tag{font-size:11.5px;color:var(--teal);font-weight:600;margin-left:8px}
+.isv-row .r-desc{font-size:13px;color:var(--ink-2);margin-top:4px;max-height:0;overflow:hidden;opacity:0;transition:max-height .25s,opacity .2s,margin .2s}
+.isv-row:hover .r-desc,.isv-row.selected .r-desc{max-height:120px;opacity:1;margin-top:5px}
+.callout{border:1px solid var(--line);border-left:3px solid var(--accent);background:#fafbfc;border-radius:8px;padding:16px 18px;margin-bottom:22px}
+.callout .lbl{display:none}
+.pc-shot{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.cascade{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.casc-col{flex:1;min-width:150px;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+.casc-col .col-cap{font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--ink-3);font-weight:700;padding:7px 12px;background:#f7f8fa;border-bottom:1px solid var(--line)}
+.casc-col .col-item{padding:10px 12px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:7px}
+.casc-col .col-item.dim{background:#f5f6f7;color:#8f959e;opacity:.42;font-weight:500}
+.casc-col .col-item.final{background:var(--teal-soft);color:#166a2c;border:2px solid var(--teal);font-weight:800;box-shadow:0 0 0 2px rgba(46,160,67,.12) inset}
+.casc-col .col-item.final::before{content:"✓";color:var(--teal);font-weight:800;font-size:12px}
+.casc-arrow{align-self:center;color:var(--ink-3);font-size:18px;padding:0 8px;flex:0 0 auto}
+.casc-note{font-size:12px;color:var(--ink-3);margin-top:8px}
+.scope-wrap{display:grid;grid-template-columns:1fr 250px;gap:20px;align-items:start}
+.subblk{margin-bottom:20px}
+.subblk .lbl{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-3);margin-bottom:10px}
+.subblk .lbl .norm{font-weight:500;text-transform:none;letter-spacing:0;color:var(--ink-3)}
+.scope-item{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:#fff}
+.scope-item .tick{flex-shrink:0;width:17px;height:17px;border-radius:5px;display:grid;place-items:center;font-size:10px;font-weight:800;margin-top:2px;background:var(--teal);color:#fff}
+.scope-item .fam{font-weight:700;font-size:13.5px}
+.scope-item .det{color:var(--ink-2);font-size:12.5px;margin-top:2px}
+.scope-item .locktag{margin-left:auto;font-size:10.5px;color:var(--ink-3);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap;align-self:center}
+.toggle-item{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:#fff;cursor:pointer;user-select:none;transition:.15s}
+.toggle-item:hover{border-color:var(--accent);background:var(--accent-soft)}
+.toggle-item.on{border-color:var(--accent);background:var(--accent-soft)}
+.toggle-item .box{flex-shrink:0;width:18px;height:18px;border-radius:5px;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:800;margin-top:2px;transition:.15s;color:transparent}
+.toggle-item.on .box{background:var(--accent);border-color:var(--accent);color:#fff}
+.toggle-item .fam{font-weight:700;font-size:13.5px}
+.toggle-item .det{color:var(--ink-2);font-size:12.5px;margin-top:2px}
+.toggle-item .plus{margin-left:auto;font-size:11px;font-weight:700;color:var(--accent);align-self:center;white-space:nowrap}
+.empty-note{color:var(--ink-3);font-size:13px;font-style:italic}
+.counter{position:sticky;top:20px;border:1px solid var(--line);border-radius:10px;padding:18px 16px;text-align:center;background:#fafbfc}
+.counter .lbl{font-size:11px;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3);font-weight:700}
+.counter .num{font-size:52px;font-weight:800;line-height:1;color:var(--accent);margin:6px 0 2px;letter-spacing:-1px;transition:transform .18s}
+.counter .num.bump{transform:scale(1.15)}
+.counter .cap{font-size:12px;color:var(--ink-2)}
+.counter .bd{margin-top:13px;border-top:1px solid var(--line);padding-top:11px;font-size:12.5px;display:flex;flex-direction:column;gap:5px}
+.counter .bd .row{display:flex;justify-content:space-between;color:var(--ink-2)}
+.counter .bd .row b{color:var(--ink)}
+.btnbar{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);cursor:pointer;font-family:inherit;font-weight:600;font-size:14px;padding:9px 18px;border-radius:8px;transition:.15s;background:#fff;color:var(--ink)}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:#0f47cc}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:12.5px;color:var(--ink-2)}
+.legend .t{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:#fff;font-weight:700;cursor:pointer;transition:.15s;user-select:none}
+.legend .t:hover{background:var(--hover);color:var(--ink)}
+.legend .t.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(20,86,240,.08);background:var(--accent-soft);color:var(--accent)}
+.legend .t.passive{cursor:default}
+.legend .t.passive:hover{background:#fff;color:var(--ink-2)}
+.legend .sw{width:13px;height:13px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.legend .cnt{color:var(--ink-3);font-weight:800;margin-left:2px}
+.legend .all-pill{padding-left:2px}
+.summary{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.summary .s{flex:1;min-width:130px;border:1px solid var(--line);border-radius:8px;padding:13px 15px;background:#fafbfc}
+.summary .s .v{font-size:24px;font-weight:800;color:var(--ink)}
+.summary .s.blue .v{color:var(--accent)}
+.summary .s .k{font-size:12px;color:var(--ink-2);margin-top:1px}
+.score-banner{position:sticky;top:12px;z-index:4;margin:0 0 16px;border:1px solid var(--line);border-left:5px solid #d92d20;border-radius:10px;padding:14px 16px;background:#fff6f5;box-shadow:0 8px 22px rgba(31,35,41,.08)}
+.score-banner .score-top{font-size:12px;font-weight:800;letter-spacing:.55px;text-transform:uppercase;margin-bottom:5px}
+.score-banner .score-main{font-size:22px;font-weight:850;line-height:1.2;margin-bottom:4px}
+.score-banner .score-meta{font-size:13px;color:var(--ink-2);font-weight:600}
+.score-banner.fail{background:#fff1f0;border-left-color:#d92d20;color:#991b1b}
+.score-banner.basic{background:#fff8db;border-left-color:#d6a100;color:#7a4f00}
+.score-banner.good{background:#eef6ff;border-left-color:#4a7fc1;color:#174a86}
+.score-banner.excellent{background:#f5f0ff;border-left-color:#6c3ec1;color:#45218c}
+.score-banner.best{background:#fff7e6;border-left-color:#c47f00;color:#7a4f00}
+.info-banner{margin:0 0 18px;background:#eef6ff;border:1px solid #cfe2ff;border-left:4px solid var(--accent);border-radius:8px;padding:14px 16px}
+.info-banner .top{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#4b6ea8;margin-bottom:6px}
+.info-banner .calls{font-size:24px;font-weight:800;color:var(--accent);line-height:1.2;margin-bottom:4px}
+.info-banner .cta{font-size:14px;color:var(--ink);font-weight:600}
+.info-banner .checkpoint-list{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:6px;counter-reset:cp}
+.info-banner .checkpoint-list li{position:relative;font-size:13px;color:var(--ink);padding:6px 10px 6px 34px;background:#f6faff;border:1px solid #d8e8fb;border-radius:7px;counter-increment:cp}
+.info-banner .checkpoint-list li::before{content:counter(cp);position:absolute;left:8px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;font-weight:800;display:grid;place-content:center}
+.info-banner .checkpoint-list li strong{font-weight:700}
+.ck-block.hidden-by-filter{display:none}
+.note{font-size:13px;color:var(--ink-2);margin-bottom:8px;background:#fafbfc;border:1px solid var(--line-soft);border-radius:8px;padding:12px 14px}
+table.ck{width:100%;border-collapse:collapse;margin-bottom:26px;font-size:13px}
+table.ck td,table.ck th{border:1px solid #000;padding:7px 10px;vertical-align:top}
+table.ck .sec-hdr td{background:var(--hdr-blue);font-weight:800;text-align:center;font-size:13.5px;letter-spacing:.3px;text-transform:uppercase}
+table.ck .sub-hdr td{background:var(--sub-grey);font-weight:700}
+table.ck .sub-hdr td.c-center{text-align:center}
+table.ck tr.data td{background:var(--row-yellow);color:#000}
+table.ck tr.data.checked td{background:#f0fbf3}
+table.ck tr.data.hidden-by-filter{display:none}
+table.ck td.c-check{width:44px;text-align:center;vertical-align:middle}
+table.ck td.c-feat{width:auto;text-align:left}
+table.ck td.c-w{width:64px;text-align:center;font-weight:700}
+.feature-check{appearance:none;width:18px;height:18px;border:1.5px solid #b9bec7;border-radius:5px;background:#fff;display:inline-grid;place-content:center;cursor:pointer;transition:.15s;vertical-align:middle}
+.feature-check:checked{border-color:#2ea043;background:#2ea043}
+.feature-check:checked::after{content:'✓';font-size:13px;font-weight:900;color:#fff;line-height:1}
+.feature-check:focus{outline:2px solid rgba(20,86,240,.25);outline-offset:2px}
+table.ck td.c-m{width:130px;text-align:center;white-space:nowrap}
+table.ck td.c-g{width:180px;text-align:center;color:var(--accent);font-size:12px}
+table.ck td.c-g a{color:var(--accent);text-decoration:underline}
+.placeholder{border:1px dashed var(--line);border-radius:10px;padding:44px 20px;text-align:center;color:var(--ink-3)}
+.gate-block{margin:2px 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.gate-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.gate-title{font-size:12px;font-weight:800;letter-spacing:.55px;text-transform:uppercase;color:var(--ink-2)}
+.gate-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;border-radius:999px;padding:3px 12px;white-space:nowrap}
+.gate-badge.ok{background:#e8f5ec;color:#166a2c;border:1px solid #9ad7ad}
+.gate-badge.miss{background:#fff4e0;color:#8a5a00;border:1px solid #f0c874}
+.gate-bar{height:10px;border-radius:999px;background:#eceef1;overflow:hidden}
+.gate-fill{height:100%;border-radius:999px;transition:width .35s ease;min-width:0}
+.gate-fill.ok{background:#2ea043}
+.gate-fill.miss{background:#e0a100}
+.gate-frac{font-size:12.5px;color:var(--ink-2);font-weight:600;margin-top:6px}
+.gate-block.passed{border-color:#9ad7ad;background:#f4fbf6}
+.quality-block{margin-top:10px}
+.quality-pct{font-size:13px;font-weight:850;color:var(--ink);white-space:nowrap}
+.scope-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;border-radius:6px;padding:3px 10px;margin:18px 0 2px}
+.scope-tag.core{background:#e8f0ff;color:#1852c9;border:1px solid #bcd2ff}
+.scope-tag.additional{background:#fbf2ff;color:#7b3fbf;border:1px solid #e2c9f5}
+.scope-note{font-size:12px;color:#7b3fbf;margin:2px 0 8px;font-style:italic}
+table.ck.additional-module{border:1.5px dashed #c39ae8}
+table.ck.additional-module .sec-hdr td{background:#f3e9fb}
+footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink-3);font-size:12.5px}
+footer a{color:var(--accent);text-decoration:none}
+@media(max-width:720px){
+.scope-wrap{grid-template-columns:1fr}
+.counter{position:static}
+.cascade{flex-direction:column;gap:6px}
+.casc-arrow{transform:rotate(90deg);padding:2px 0}
+table.ck td.c-g{display:none}
+}
+@media(max-width:520px){
+.doc{padding:26px 16px 28px}
+table.ck td.c-m{display:none}
+table.ck{font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="doc">
+<div class="doc-title">ISV Onboarding Module Selector</div>
+<p class="doc-lead" id="docLead">Select your integration system type to reveal the required TikTok Shop Partner Center category path, core modules, optional add-on modules, and the exact feature checklist your app is evaluated against.</p>
+<div class="doc-meta" id="docMeta"></div>
+<div class="steps">
+<div class="s active" id="st1"><span class="n">1</span> Select ISV Type</div>
+<span class="sep">›</span>
+<div class="s" id="st2"><span class="n">2</span> Review Modules</div>
+<span class="sep">›</span>
+<div class="s" id="st3"><span class="n">3</span> Feature Checklist</div>
+</div>
+<!-- STEP 1 -->
+<section class="panel" id="step1">
+<h2 class="sec-h">1. What kind of system are you integrating?</h2>
+<p class="sec-desc">Expand a category and choose your system type. Hover a row to preview its description.</p>
+<div id="groupList"></div>
+</section>
+<!-- STEP 2 -->
+<section class="panel hidden" id="step2">
+<h2 class="sec-h" id="step2Title">2. Review your modules</h2>
+<p class="sec-desc">Select the following category in the partner center registration to properly create the app:</p>
+<div class="callout">
+<img class="pc-shot" id="pcShot" alt="Partner Center category selection screenshot" />
+</div>
+<div class="scope-wrap">
+<div>
+<div class="subblk">
+<div class="lbl">Core Modules <span class="norm">· mandatory · pre-selected &amp; required</span></div>
+<div id="primaryScopes"></div>
+</div>
+<div class="subblk">
+<div class="lbl">Additional Modules <span class="norm">· optional · each selected module adds +1 checkpoint call and quality-score upside</span></div>
+<div id="additionalScopes"></div>
+</div>
+<div class="subblk" id="marketSelector">
+<div class="lbl">Target Markets <span class="norm">· select at least one</span></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0">
+<label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:.97rem"><input type="checkbox" onchange="toggleMarket('EU',this.checked)"> &#x1F1EA;&#x1F1FA; EU</label>
+<label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:.97rem"><input type="checkbox" onchange="toggleMarket('UK',this.checked)"> &#x1F1EC;&#x1F1E7; UK</label>
+</div>
+<div class="note" style="margin:0;font-size:.85rem;color:var(--muted)">Your market selection determines which features apply to your evaluation.</div>
+<div id="marketValidation" class="hidden" style="color:#c0392b;font-size:.88rem;margin-top:6px">&#x26A0; Please select at least one target market before proceeding.</div>
+</div>
+<div class="btnbar">
+<button class="btn" onclick="goStep(1)">← Change type</button>
+<button class="btn primary" onclick="goStep(3)">View feature checklist →</button>
+</div>
+</div>
+<div>
+<div class="counter">
+<div class="lbl">Checkpoint Calls</div>
+<div class="num" id="cpNum">0</div>
+<div class="cap">API module families called</div>
+<div class="bd">
+<div class="row"><span>Primary module calls</span><b id="cpBase">0</b></div>
+<div class="row"><span>Additional modules selected</span><b id="cpAdd">0</b></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- STEP 3 -->
+<section class="panel hidden" id="step3">
+<h2 class="sec-h">3. Feature Evaluation Checklist</h2>
+<p class="sec-desc" id="step3Hint"></p>
+<div class="info-banner" id="checkpointBanner"></div>
+<div class="summary" id="summary"></div>
+<div class="score-banner fail" id="scoreBanner"></div>
+<div class="note" id="note"></div>
+<div class="legend" id="legend"></div>
+<div id="checklistArea"></div>
+<div class="btnbar">
+<button class="btn" onclick="goStep(2)">← Back to modules</button>
+<button class="btn" onclick="goStep(1)">Start over</button>
+</div>
+</section>
+<footer id="footer"></footer>
+</div>
+<script id="payload" type="application/json">{"isvTypes":[{"id":0,"name":"Marketplace Integrator | Connector","description":"Connects a single platform (e.g., Shopify) directly to TikTok Shop. Synchronizes products, inventory, pricing, and orders to a source of truth system.","categoryPath":"App Developer > eCommerce Management > Connector","primaryScopes":[{"family":"Catalog Management APIs","detail":"Create/edit products, categories, brands, images, prices, inventory, status, and EU replication/binding."},{"family":"Order Management APIs","detail":"Sync orders/packages; handle fulfillment, labels/tracking, cancellations, returns, and refunds."}],"additionalScopes":[{"family":"Customer Service APIs","detail":"Create conversations, send/receive buyer messages and images, mark read, and use message webhooks."},{"family":"Finance APIs","detail":"Retrieve statements, payouts, transactions, withdrawals, and order/SKU settlement details."},{"family":"Analytics APIs","detail":"Pull shop, product, SKU, LIVE, video, creator, and time-granular performance metrics."},{"family":"Promotions APIs","detail":"Create, update, retrieve, and end product discounts, flash deals, coupons, and voucher promotions."},{"family":"Affiliate Ecosystem APIs","detail":"Manage creators, partners, seller collaborations, sample orders, and affiliate performance workflows."}],"baseCheckpoints":2},{"id":1,"name":"Marketplace Integrator | Multichannel","description":"Synchronizes products, inventory, pricing, and orders across multiple online marketplaces (Amazon, eBay, Shopify, Walmart, TikTok Shop, etc.) Often overlaps with multichannel platforms.","categoryPath":"App Developer > eCommerce Management > Multi-channel Management","primaryScopes":[{"family":"Catalog Management APIs","detail":"Create/edit products, categories, brands, images, prices, inventory, status, and EU replication/binding."},{"family":"Order Management APIs","detail":"Sync orders/packages; handle fulfillment, labels/tracking, cancellations, returns, and refunds."}],"additionalScopes":[{"family":"Customer Service APIs","detail":"Create conversations, send/receive buyer messages and images, mark read, and use message webhooks."},{"family":"Finance APIs","detail":"Retrieve statements, payouts, transactions, withdrawals, and order/SKU settlement details."},{"family":"Analytics APIs","detail":"Pull shop, product, SKU, LIVE, video, creator, and time-granular performance metrics."},{"family":"Promotions APIs","detail":"Create, update, retrieve, and end product discounts, flash deals, coupons, and voucher promotions."},{"family":"Affiliate Ecosystem APIs","detail":"Manage creators, partners, seller collaborations, sample orders, and affiliate performance workflows."}],"baseCheckpoints":2},{"id":2,"name":"ERP (Enterprise Resource Planning)","description":"Central business system that manages finance, inventory, purchasing, manufacturing, and operations.","categoryPath":"App Developer > eCommerce Management > Enterprise Resource Planning","primaryScopes":[{"family":"Catalog Management APIs","detail":"Create/edit products, categories, brands, images, prices, inventory, status, and EU replication/binding."},{"family":"Order Management APIs","detail":"Sync orders/packages; handle fulfillment, labels/tracking, cancellations, returns, and refunds."}],"additionalScopes":[{"family":"Customer Service APIs","detail":"Create conversations, send/receive buyer messages and images, mark read, and use message webhooks."},{"family":"Finance APIs","detail":"Retrieve statements, payouts, transactions, withdrawals, and order/SKU settlement details."},{"family":"Analytics APIs","detail":"Pull shop, product, SKU, LIVE, video, creator, and time-granular performance metrics."},{"family":"Promotions APIs","detail":"Create, update, retrieve, and end product discounts, flash deals, coupons, and voucher promotions."},{"family":"Affiliate Ecosystem APIs","detail":"Manage creators, partners, seller collaborations, sample orders, and affiliate performance workflows."}],"baseCheckpoints":2},{"id":3,"name":"Web Platform / DTC Platform","description":"Ecommerce platform used to sell directly to consumers (e.g., Shopify, WooCommerce, BigCommerce)","categoryPath":"App Developer > eCommerce Management > Connector","primaryScopes":[{"family":"Catalog Management APIs","detail":"Create/edit products, categories, brands, images, prices, inventory, status, and EU replication/binding."},{"family":"Order Management APIs","detail":"Sync orders/packages; handle fulfillment, labels/tracking, cancellations, returns, and refunds."}],"additionalScopes":[{"family":"Customer Service APIs","detail":"Create conversations, send/receive buyer messages and images, mark read, and use message webhooks."},{"family":"Finance APIs","detail":"Retrieve statements, payouts, transactions, withdrawals, and order/SKU settlement details."},{"family":"Analytics APIs","detail":"Pull shop, product, SKU, LIVE, video, creator, and time-granular performance metrics."},{"family":"Promotions APIs","detail":"Create, update, retrieve, and end product discounts, flash deals, coupons, and voucher promotions."},{"family":"Affiliate Ecosystem APIs","detail":"Manage creators, partners, seller collaborations, sample orders, and affiliate performance workflows."}],"baseCheckpoints":2},{"id":4,"name":"PIM (Product Information Management)","description":"Centralizes product data, descriptions, attributes, images, and content for publishing to sales channels.","categoryPath":"App Developer > Catalog > Product Information Management","primaryScopes":[{"family":"Catalog Management APIs","detail":"Create/edit products, categories, brands, images, prices, inventory, status, and EU replication/binding."}],"additionalScopes":[{"family":"Promotions APIs","detail":"Create, update, retrieve, and end product discounts, flash deals, coupons, and voucher promotions."},{"family":"Analytics APIs","detail":"Pull shop, product, SKU, LIVE, video, creator, and time-granular performance metrics."}],"baseCheckpoints":1},{"id":5,"name":"Feed Management","description":"Creates and optimizes product feeds for marketplaces, advertising platforms, and social commerce.","categoryPath":"App Developer > Catalog > Product Listing","primaryScopes":[{"family":"Catalog Management APIs","detail":"Create/edit products, categories, brands, images, prices, inventory, status, and EU replication/binding."}],"additionalScopes":[{"family":"Promotions APIs","detail":"Create, update, retrieve, and end product discounts, flash deals, coupons, and voucher promotions."}],"baseCheckpoints":1},{"id":6,"name":"IMS (Inventory Management System)","description":"Tracks inventory levels, stock movements, and availability across warehouses and channels.","categoryPath":"App Developer > eCommerce Management > Connector","primaryScopes":[{"family":"Catalog Management APIs","detail":"Create/edit products, categories, brands, images, prices, inventory, status, and EU replication/binding."}],"additionalScopes":[{"family":"Analytics APIs","detail":"Pull shop, product, SKU, LIVE, video, creator, and time-granular performance metrics."}],"baseCheckpoints":1},{"id":7,"name":"OMS (Order Management System)","description":"Receives, routes, tracks, and manages customer orders across channels.","categoryPath":"App Developer > Fulfillment > Managing Orders","primaryScopes":[{"family":"Order Management APIs","detail":"Sync orders/packages; handle fulfillment, labels/tracking, cancellations, returns, and refunds."},{"family":"Catalog Management APIs","detail":"Partial module: inventory editing only to support OMS workflows."}],"additionalScopes":[{"family":"Finance APIs","detail":"Retrieve statements, payouts, transactions, withdrawals, and order/SKU settlement details."},{"family":"Analytics APIs","detail":"Pull shop, product, SKU, LIVE, video, creator, and time-granular performance metrics."}],"baseCheckpoints":2,"moduleOverride":[{"kind":"section","name":"ORDER MANAGEMENT FEATURES","role":"core"},{"kind":"sub","section":"CATALOG MANAGEMENT FEATURES","sub":"Inventory Management","role":"core"},{"kind":"section","name":"FINANCE","role":"additional"},{"kind":"section","name":"ANALYTICS","role":"additional"}]},{"id":8,"name":"WMS (Warehouse Management System)","description":"Manages warehouse operations including receiving, picking, packing, shipping, and stock locations.","categoryPath":"App Developer > Fulfillment > Managing Orders","primaryScopes":[{"family":"Order Management APIs","detail":"Sync orders/packages; handle fulfillment, labels/tracking, cancellations, returns, and refunds."},{"family":"Catalog Management APIs","detail":"Partial module: inventory editing only to support WMS and warehouse fulfillment workflows."}],"additionalScopes":[{"family":"Analytics APIs","detail":"Pull shop, product, SKU, LIVE, video, creator, and time-granular performance metrics."}],"baseCheckpoints":2,"moduleOverride":[{"kind":"section","name":"ORDER MANAGEMENT FEATURES","role":"core"},{"kind":"sub","section":"CATALOG MANAGEMENT FEATURES","sub":"Inventory Management","role":"core"},{"kind":"section","name":"ANALYTICS","role":"additional"}]},{"id":9,"name":"Returns Management (RMS)","description":"Manages product returns, exchanges, refunds, and reverse logistics.","categoryPath":"App Developer > Fulfillment > Managing Orders","primaryScopes":[{"family":"Order Management APIs","detail":"Partial module: order sync plus cancellations, returns, and refunds for RMS workflows."}],"additionalScopes":[],"baseCheckpoints":1,"moduleOverride":[{"kind":"sub","section":"ORDER MANAGEMENT FEATURES","sub":"Order Sync Features","role":"core"},{"kind":"sub","section":"ORDER MANAGEMENT FEATURES","sub":"Cancellations, Returns and Refunds","role":"core"}]},{"id":10,"name":"3PL / Fulfillment Provider","description":"Third-party logistics provider that stores inventory and fulfills orders on behalf of merchants.","categoryPath":"App Developer > Fulfillment > Shipping Solutions","primaryScopes":[{"family":"Order Management APIs","detail":"Partial module: order sync plus fulfillment and logistics for 3PL workflows."}],"additionalScopes":[],"baseCheckpoints":1,"moduleOverride":[{"kind":"sub","section":"ORDER MANAGEMENT FEATURES","sub":"Order Sync Features","role":"core"},{"kind":"sub","section":"ORDER MANAGEMENT FEATURES","sub":"Fulfillment and Logistics Features","role":"core"}]},{"id":11,"name":"Customer Service / Helpdesk","description":"Centralizes customer support tickets, returns, and inquiries from multiple channels.","categoryPath":"App Developer > Customer Support > Customer Service","primaryScopes":[{"family":"Customer Service APIs","detail":"Create conversations, send/receive buyer messages and images, mark read, and use message webhooks."}],"additionalScopes":[],"baseCheckpoints":1},{"id":12,"name":"CRM (Customer Relationship Management)","description":"Stores customer information and manages sales, service, and customer relationships.","categoryPath":"App Developer > Marketing > CRM","primaryScopes":[{"family":"Analytics APIs","detail":"Pull shop, product, SKU, LIVE, video, creator, and time-granular performance metrics."},{"family":"Customer Service APIs","detail":"Create conversations, send/receive buyer messages and images, mark read, and use message webhooks."},{"family":"Order Management APIs","detail":"Partial module: order sync only to support CRM customer and order context."}],"additionalScopes":[{"family":"Finance APIs","detail":"Retrieve statements, payouts, transactions, withdrawals, and order/SKU settlement details."}],"baseCheckpoints":3,"moduleOverride":[{"kind":"section","name":"ANALYTICS","role":"core"},{"kind":"section","name":"CUSTOMER SERVICE","role":"core"},{"kind":"sub","section":"ORDER MANAGEMENT FEATURES","sub":"Order Sync Features","role":"core"},{"kind":"section","name":"FINANCE","role":"additional"}]},{"id":13,"name":"Marketing Automation","description":"Automates customer messaging, email, SMS, and marketing campaigns using order or customer data.","categoryPath":"App Developer > Marketing > CRM","primaryScopes":[{"family":"Analytics APIs","detail":"Pull shop, product, SKU, LIVE, video, creator, and time-granular performance metrics."},{"family":"Customer Service APIs","detail":"Create conversations, send/receive buyer messages and images, mark read, and use message webhooks."},{"family":"Order Management APIs","detail":"Partial module: order sync only to support marketing automation triggers and segmentation."},{"family":"Promotions APIs","detail":"Create, update, retrieve, and end product discounts, flash deals, coupons, and voucher promotions."}],"additionalScopes":[{"family":"Finance APIs","detail":"Retrieve statements, payouts, transactions, withdrawals, and order/SKU settlement details."}],"baseCheckpoints":4,"moduleOverride":[{"kind":"section","name":"ANALYTICS","role":"core"},{"kind":"section","name":"CUSTOMER SERVICE","role":"core"},{"kind":"sub","section":"ORDER MANAGEMENT FEATURES","sub":"Order Sync Features","role":"core"},{"kind":"section","name":"PROMOTIONS","role":"core"},{"kind":"section","name":"FINANCE","role":"additional"}]},{"id":14,"name":"Accounting / Financial System","description":"Syncs orders, payments, taxes, and refunds into accounting software.","categoryPath":"App Developer > Finance > Accounting","primaryScopes":[{"family":"Finance APIs","detail":"Retrieve statements, payouts, transactions, withdrawals, and order/SKU settlement details."},{"family":"Order Management APIs","detail":"Partial module: order sync only to support accounting reconciliation."}],"additionalScopes":[],"baseCheckpoints":2,"moduleOverride":[{"kind":"section","name":"FINANCE","role":"core"},{"kind":"sub","section":"ORDER MANAGEMENT FEATURES","sub":"Order Sync Features","role":"core"}]},{"id":15,"name":"Analytics / BI Platform","description":"Aggregates sales and operational data for dashboards, reporting, and business insights.","categoryPath":"App Developer > Marketing > Analytics & Reporting","primaryScopes":[{"family":"Analytics APIs","detail":"Pull shop, product, SKU, LIVE, video, creator, and time-granular performance metrics."}],"additionalScopes":[],"baseCheckpoints":1},{"id":16,"name":"Affiliate/Creator Management","categoryPath":"App Developer > Customer Engagement > Creator Collaborations","primaryScopes":[{"family":"Affiliate Ecosystem APIs","detail":"Manage creators, partners, seller collaborations, sample orders, and affiliate performance workflows."},{"family":"Analytics APIs","detail":"Pull shop, product, SKU, LIVE, video, creator, and time-granular performance metrics."}],"additionalScopes":[],"baseCheckpoints":2}],"groups":[{"name":"eCommerce Platforms","typeIds":[0,1,3]},{"name":"Inventory & Product","typeIds":[4,5,6]},{"name":"Order & Fulfillment","typeIds":[7,8,9,10]},{"name":"Finance & Operations","typeIds":[2,14,15]},{"name":"Customer & Marketing","typeIds":[11,12,13]},{"name":"Affiliate","typeIds":[16]}],"sections":[{"name":"SELLER SUPPORT","subs":[{"name":"Support Options","features":[{"feature_name":"Live Support (Video call, or chat)","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"NA"},{"feature_name":"Email or ticket support","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"NA"},{"feature_name":"Support in local timezone","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"NA"},{"feature_name":"Support in local language","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"NA"},{"feature_name":"Support through Lark group","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"NA"}]}]},{"name":"SHOP MANAGEMENT","subs":[{"name":"Shop Connection & Settings","features":[{"feature_name":"App Authorization (Generate Token automatically, stay connected)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"OAuth guide"},{"feature_name":"Can connect 1 DTC (Shopify, Presta, etc.) --> 1 TTS --> 1 Country (Local only)","weight":"10","impact":"Critical","markets":"🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"Can connect 1 DTC (Shopify, Presta, etc.) --> 1 TTS --> N Countries (EU)","weight":"10","impact":"Critical","markets":"🇪🇺EU","solution_guide":"Coming soon"},{"feature_name":"Can connect 1 DTC  (Shopify, Presta, etc.) --> N TTS = N Countries (US, MX,JP,UK, EU, etc.)","weight":"3","impact":"High","markets":"All Markets","solution_guide":"Coming soon"},{"feature_name":"Can connect N DTC (Shopify, Presta, etc.) --> N TTS = N Countries (US, MX,JP,UK, EU, etc.)","weight":"3","impact":"High","markets":"All Markets","solution_guide":"Coming soon"},{"feature_name":"Ability to disconnect TikTok Shops manually","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App allows sellers to configure Email reminders (Product sync jobs, order sync errors)","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"}]}]},{"name":"CATALOG MANAGEMENT FEATURES","subs":[{"name":"Single Product Listing","features":[{"feature_name":"Can create a product","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"(UK/EU/JP) Product Listing  | TikTok Shop Integration Guide"},{"feature_name":"App validates product data before creating products (Meets Listing Success Rate standard)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"(UK/EU/JP) Product Listing  | TikTok Shop Integration Guide"},{"feature_name":"Sell Across EU: Can Replicate Products to other countries","weight":"10","impact":"Critical","markets":"🇪🇺EU","solution_guide":"Sell Across EU API 2026 | TikTok Shop Integration Guides"},{"feature_name":"Sell Across EU: Can Bind products","weight":"10","impact":"Critical","markets":"🇪🇺EU"},{"feature_name":"Can update product information (title, description, images, attributes, price, inventory, etc.) in connector or pull from source","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"Can map or link products already created in TTS Seller Center","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Solution Guidance (CAT-PRE-CAMPAIGN)"},{"feature_name":"Product Activation and Deactivation","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"}]},{"name":"Bulk Product Listing & Editing","features":[{"feature_name":"The app supports dynamic field mapping for product fields (Mapping fields from source platform or from connector through rules)","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Dynamic Category Attribute Template Concept | TikTok Shop Integration Guide"},{"feature_name":"The app supports CSV file Export and Import to edit products.","weight":"2","impact":"Medium","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Hierarchical Product Data Sync Rules & Bulk Functions | TikTok Shop Integration Guide"},{"feature_name":"The app has in app bulk editor (Select all products and enter data within the app UI)","weight":"2","impact":"Medium","markets":"🇪🇺EU🇬🇧UK"},{"feature_name":"The app allows user to create product data templates (Category templates, data policies, etc.) to define values in bulk","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK"},{"feature_name":"Sell Across EU: Can Replicate products in bulk","weight":"10","impact":"Critical","markets":"🇪🇺EU","solution_guide":"Sell Across EU API 2026 | TikTok Shop Integration Guides"},{"feature_name":"Sell Across EU: Can enter product translation in bulk (From source or from connector)","weight":"3","impact":"High","markets":"🇪🇺EU"},{"feature_name":"App allows user to deactivate products in bulk","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"}]},{"name":"Product Data Sync Flexibility","features":[{"feature_name":"The app supports syncing/updating all basic product data from source platform automatically (title, description, images, attributes, price, inventory, etc.)","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Hierarchical Product Data Sync Rules & Bulk Functions | TikTok Shop Integration Guide"},{"feature_name":"The app supports syncing product data from connector (Seller makes changes in the connector)","weight":"2","impact":"Medium","markets":"🇪🇺EU🇬🇧UK"},{"feature_name":"The app supports turning off product data sync (Seller makes changes in Seller Center, stock remains in sync)","weight":"2","impact":"Medium","markets":"🇪🇺EU🇬🇧UK"}]},{"name":"Product Listing Efficiency & Accuracy","features":[{"feature_name":"The app allows sellers to create custom brands if Authorized brand is not found.","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Product Brand & EU Compliance Data Sync | TikTok Shop Integration Guide"},{"feature_name":"The app allows sellers to create Manufacturer and Responsible Person within the app","weight":"3","impact":"High","markets":"🇪🇺EU"},{"feature_name":"The app allows sellers to search existing Manufacturer and Responsible Person within app.","weight":"2","impact":"Medium","markets":"🇪🇺EU","solution_guide":"Coming soon"}]},{"name":"Inventory Management","features":[{"feature_name":"Sell Across EU: Can set Shared Inventory at product and shop level","weight":"10","impact":"Critical","markets":"🇪🇺EU","solution_guide":"Sell Across EU API 2026 | TikTok Shop Integration Guides"},{"feature_name":"Sell Across EU: Can set Independent Inventory at product and shop level","weight":"10","impact":"Critical","markets":"🇪🇺EU"},{"feature_name":"Inventory update (Specific Warehouse or Multi Warehouse)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"Real-time Inventory Sync (Deduction by orders & Replensihment by source sync)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"The app supports syncing inventory from single or multiple warehouse(s)/Location(s).","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Update Price , CAT POST INVENTORY"}]},{"name":"Additional Catalog Management Features","features":[{"feature_name":"App supports product bundles","weight":"2","impact":"Medium","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App supports TikTok Shop Virtual Bundles","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App will automatically deactivate product if removed in source","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Deactivate Products"},{"feature_name":"App will automatically set product out of stock if stock is below a predetermined ammount.","weight":"2","impact":"Medium","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Update Price , CAT POST INVENTORY"},{"feature_name":"App supports setting Inventory Rules with Alerts for Overselling","weight":"2","impact":"Medium","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App allows configuring Auction products","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"Set price rule (x, % increase or decrease, or ammount increase decrease) at product level, shop level, and category level","weight":"2","impact":"Medium","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App supports syncing specific child/variants from Source to TTS As parent products","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App supports syncing individual parent products from source into parent-child structure in TTS","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"}]}]},{"name":"PROMOTIONS","subs":[{"name":"Promotions","features":[{"feature_name":"App can create product discount activities (fixed price or % off)","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can create flash deal activities (countdown deal, price ≤ last 30 days paid)","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can search and retrieve existing promotion activities","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can update active promotion activities (change price, dates, etc.)","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can deactivate/end promotion activities","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can add or update products within a promotion activity","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can remove products from a promotion activity","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can search and retrieve existing coupons/seller vouchers","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App applies correct promotion priority rules (Campaign > Flash Deal > Product Discount)","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"}]}]},{"name":"ORDER MANAGEMENT FEATURES","subs":[{"name":"Order Sync Features","features":[{"feature_name":"Integration can fetch orders automatically","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"Can configure to sync orders after or before Order Hold Period (1Hour)","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Order API Overview"},{"feature_name":"Syncs and differentiates affiliate sample orders","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"\"is_sample_order\" in Get Order"},{"feature_name":"App can sync combined orders","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can sync split orders","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can combine orders from connector or source system","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can split orders from connector or source system","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App syncs auction orders","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK"},{"feature_name":"Sync Marketplace-Funded Discount separatly into a note","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App allows adding a custom shipping method name before syncing order","weight":"2","impact":"Medium","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"}]},{"name":"Fulfillment and Logistics Features","features":[{"feature_name":"App allows seller to define and map shipping carrier name (For 3PL Logistics)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"SHOP-MAN-CARRIER"},{"feature_name":"App allows user to upload Tracking number and carrier name (for 3PL logistics )","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Fullfilment Overview (Seller Shipping), Solution Guidance(3PL)"},{"feature_name":"App sends fulfillment reminder emails","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App allows user to download shipping label and sync tracking number back to source (For 4PL Logistics)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Fullfillment Overview (Tik Tok Shipping), Solution Guidance(4PL)"},{"feature_name":"Has FBT Order sync setting","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"}]},{"name":"Cancellations, Returns and Refunds","features":[{"feature_name":"App supports syncing cancelled orders (Buyer)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App supports cancelling orders from connector or source (Seller)","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App supports configuring Cancellation rules to approve or deny cancellations.","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App supports syncing Returned and Refunded orders","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App supports accepting/denying returns and refunds through connector or source","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App supports configuring Return rules to approve or deny returns.","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App supports seller generated return labels or QR code file upload (Returns V2)","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"}]}]},{"name":"FINANCE","subs":[{"name":"Finance Features","features":[{"feature_name":"App displays statements and payout information","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App combines order data with finance data and can generate invoices","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App has capability to integrate with other Accounting software or ERPs through API or feed.","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App retrieves transaction-level breakdown by order (order-level settlement)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App retrieves SKU-level transaction breakdown for detailed cost accounting","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can query unsettled transactions and pending fee breakdowns","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App differentiates transaction types (sales, refunds, fees, adjustments)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"}]}]},{"name":"ANALYTICS","subs":[{"name":"Analytics Features","features":[{"feature_name":"App pulls shop analytics into a dashboard for quick shop performance view","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App generates summary and insight with reccomendations for seller based on shop data","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App shows product and SKU-level performance (sales, views, conversions)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App shows LIVE session performance (GMV, traffic, room stats, user portraits)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App shows video content performance (CTR, orders, GMV from shoppable videos)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App surfaces bestselling products, creators, videos, and LIVE sessions","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App shows hourly or time-granular shop performance data","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"}]}]},{"name":"CUSTOMER SERVICE","subs":[{"name":"Customer Service Features","features":[{"feature_name":"App can create new conversations with buyers","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can send and receive messages (Text)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App allows user to send images","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can change the agent settings","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can retrieve and show customer service perfomance","weight":"1","impact":"Nice-to-have (NTH)","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App supports webhook-based real-time new conversation notifications","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App supports webhook-based real-time new message notifications","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can mark messages as read","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"}]}]},{"name":"AFFILIATE ECOSYSTEM","subs":[{"name":"Affiliate Features","features":[{"feature_name":"App can search and discover creators for collaboration","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can create open collaborations (available to all creators)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can create target collaborations (invite specific creators)","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can enroll and manage products in collaborations","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can remove products or creators from collaborations","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can retrieve affiliate order data","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can generate product promotion links","weight":"2","impact":"Medium","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can send/receive messages to creators","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can create and manage sample product requests","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can view creator content performance for collaborations","weight":"10","impact":"Critical","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"},{"feature_name":"App can export Compass analytics data","weight":"3","impact":"High","markets":"🇪🇺EU🇬🇧UK","solution_guide":"Coming soon"}]}]}],"familyToSections":{"Catalog Management APIs":["CATALOG MANAGEMENT FEATURES"],"Promotions APIs":["PROMOTIONS"],"Order Management APIs":["ORDER MANAGEMENT FEATURES"],"Finance APIs":["FINANCE"],"Analytics APIs":["ANALYTICS"],"Customer Service APIs":["CUSTOMER SERVICE"],"Affiliate Ecosystem APIs":["AFFILIATE ECOSYSTEM"]},"baselineSections":["SELLER SUPPORT","SHOP MANAGEMENT"],"tierMatrix":[{"Feature Tier":"Tier 4","Label & Weight":"Critical\n(10 Points)","Impact Description":"Mandatory Launch Requirements. Foundational capabilities and security protocols that must work flawlessly for the app to function safely on the platform.","Examples":"Core authentication, product creation, basic order fulfillment."},{"Feature Tier":"Tier 3","Label & Weight":"High Impact\n(3 Points)","Impact Description":"Advanced, high-value capabilities that drastically improve seller efficiency or automate complex workflows.","Examples":"Bulk functions, custom brands, bundles."},{"Feature Tier":"Tier 2","Label & Weight":"Medium Impact\n(2 Points)","Impact Description":"Important features that noticeably optimize the user experience and streamline daily store management.","Examples":"Customized shipping label generation, advanced filtered reporting."},{"Feature Tier":"Tier 1","Label & Weight":"Nice-to-have (NTH)\n(1 Point)","Impact Description":"Minor enhancements or secondary features that provide convenience but are not critical to daily operations.","Examples":"UI theme customization, basic email notification triggers."}],"checklistNote":"Feature list refreshed from the EU/UK integration source of truth. Feature Impact is derived from weight: 10=Critical, 3=High, 2=Medium, 1=Nice-to-have (NTH). Seller Support and Shop Management are baseline core modules; additional modules remain optional upside and score as flat Nice-to-have (NTH) (+1) when selected.","sourceDoc":{"wiki_url":"https://bytedance.larkoffice.com/wiki/BDl9wY3kRiW0F2kJsmHcjAuWnng","spreadsheet_token":"O2sYsAEbMhoQpPtG4pSl3ZFmgeb","sheet_id":"m4Iwwk","feature_rows":110,"updated":"2026-08-21"}}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('payload').textContent);
+const TYPE_BY_ID = Object.fromEntries(DATA.isvTypes.map(t=>[t.id,t]));
+let selectedType = null;
+const additionalOn = new Set();
+const checkedFeatures = new Set();
+let activeWeightFilter = 'all';
+const selectedMarkets = new Set();
+const esc = s => (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isHttpUrl = s => /^https?:\/\//i.test(String(s||'').trim());
+function parseMarkets(m){
+if(!m) return ['EU','UK'];
+const s = String(m).trim();
+if(!s || s === 'All Markets') return ['EU','UK'];
+const out = [];
+if(/EU/i.test(s)) out.push('EU');
+if(/UK/i.test(s)) out.push('UK');
+return out.length === 0 ? ['EU','UK'] : out;
+}
+function displayMarkets(m){
+return parseMarkets(m).map(x => x === 'EU' ? '🇪🇺 EU' : '🇬🇧 UK').join(' ');
+}
+function featureVisibleForMarkets(f){
+if(selectedMarkets.size === 0) return true;
+const fm = parseMarkets(f.markets);
+if(fm.length === 3) return true;
+return fm.some(m => selectedMarkets.has(m));
+}
+function toggleMarket(m, checked){
+if(checked) selectedMarkets.add(m); else selectedMarkets.delete(m);
+document.getElementById('marketValidation').classList.toggle('hidden', selectedMarkets.size > 0);
+if(document.getElementById('step3') && !document.getElementById('step3').classList.contains('hidden')) renderChecklist();
+}
+function renderSolutionGuideCell(f){
+const value = String(f.solution_guide || '').trim();
+if(!value) return '';
+const label = String(f.solution_guide_label || '').trim();
+if(isHttpUrl(value)){
+const text = label || 'link';
+return `<a href="${esc(value)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
+}
+return esc(value);
+}
+function weightColor(w){
+const n = parseInt(w,10);
+if(n===10) return {sw:'var(--w10-bg)'};
+if(n===3) return {sw:'var(--w3-bg)'};
+if(n===2) return {sw:'var(--w2-bg)'};
+if(n===1) return {sw:'var(--w1-bg)'};
+return {sw:'var(--wq-bg)'};
+}
+function weightCellStyle(w){
+const s = String(w ?? '').trim();
+const n = parseInt(s,10);
+if(n === 10) return 'background:var(--w10-bg);color:var(--w10-fg);font-weight:800';
+if(n === 3) return 'background:var(--w3-bg);color:var(--w3-fg);font-weight:800';
+if(n === 2) return 'background:var(--w2-bg);color:var(--w2-fg);font-weight:800';
+if(n === 1) return 'background:var(--w1-bg);color:var(--w1-fg);font-weight:800';
+return 'background:var(--wq-bg);color:var(--wq-fg);font-weight:800';
+}
+const featureKey = f => `${selectedType || 'na'}::${f.feature_name || ''}`;
+const weightTier = w => {
+const n = parseInt(w,10);
+if(n === 10) return 'critical';
+if(n === 3) return 'high';
+if(n === 2) return 'medium';
+if(n === 1) return 'nice';
+return 'tbc';
+};
+const tierLabel = tier => ({all:'All',critical:'Critical',high:'High Impact',medium:'Medium Impact',nice:'Nice-to-have (NTH)',tbc:'? To be confirmed'}[tier] || 'All');
+function setWeightFilter(tier){
+activeWeightFilter = tier;
+document.querySelectorAll('.legend .t[data-filter]').forEach(btn=>btn.classList.toggle('active', btn.dataset.filter === tier));
+document.querySelectorAll('tr.data').forEach(row=>{
+row.classList.toggle('hidden-by-filter', tier !== 'all' && row.dataset.tier !== tier);
+});
+const hideAdditional = tier !== 'all' && tier !== 'nice';
+document.querySelectorAll('.ck-block.additional-block').forEach(block=>{
+block.classList.toggle('hidden-by-filter', hideAdditional);
+});
+}
+function toggleWeightFilter(tier){
+setWeightFilter(activeWeightFilter === tier ? 'all' : tier);
+}
+function toggleFeatureCheck(key, checked){
+if(checked) checkedFeatures.add(key); else checkedFeatures.delete(key);
+const row = document.querySelector(`tr.data[data-key="${CSS.escape(key)}"]`);
+if(row) row.classList.toggle('checked', checked);
+updateScoreBanner();
+}
+const UNIVERSAL_CORE_SECTIONS = ['SELLER SUPPORT', 'SHOP MANAGEMENT'];
+function moduleCallName(scope){
+return String((scope || {}).family || '').replace(/\s*APIs?$/i, '').trim();
+}
+function coreModuleCalls(t){
+const calls = [];
+(t.primaryScopes || []).forEach(s => calls.push(moduleCallName(s)));
+[...additionalOn].forEach(i => {
+const scope = (t.additionalScopes || [])[i];
+if(scope) calls.push(moduleCallName(scope));
+});
+return calls.filter(Boolean);
+}
+function categoryModuleRules(t){
+if(t.moduleOverride && t.moduleOverride.length) return t.moduleOverride;
+const rules = [];
+const push = (fam, role) => (DATA.familyToSections[fam] || []).forEach(sec => rules.push({kind:'section', name:sec, role}));
+(t.primaryScopes || []).forEach(s => push(s.family, 'core'));
+(t.additionalScopes || []).forEach(s => push(s.family, 'additional'));
+return rules;
+}
+function categoryChecklist(){
+const t = TYPE_BY_ID[selectedType];
+if(!t) return [];
+const rules = categoryModuleRules(t);
+const sectionToFamily = {};
+Object.entries(DATA.familyToSections).forEach(([fam, secs]) => secs.forEach(sec => { sectionToFamily[sec] = fam; }));
+const selFams = new Set([...additionalOn].map(i => (t.additionalScopes[i] || {}).family));
+const secRole = {}, subRole = {}, featRole = {};
+rules.forEach(r=>{
+if(r.kind === 'section') secRole[r.name] = r.role;
+else if(r.kind === 'sub') subRole[r.section + '||' + r.sub] = r.role;
+else if(r.kind === 'features') (r.names||[]).forEach(n => featRole[n] = r.role);
+});
+UNIVERSAL_CORE_SECTIONS.forEach(n=>{ if(secRole[n] === undefined) secRole[n] = 'core'; });
+const resolve = (secName, subName, fname) => {
+let role = featRole[fname];
+if(role === undefined) role = subRole[secName + '||' + subName];
+if(role === undefined) role = secRole[secName];
+return role;
+};
+const coreBlocks = [], addBlocks = [];
+DATA.sections.forEach(sec=>{
+const coreSubs = [], addSubs = [];
+sec.subs.forEach(sub=>{
+const coreF = [], addF = [];
+sub.features.forEach(f=>{
+if(!featureVisibleForMarkets(f)) return;
+const role = resolve(sec.name, sub.name, f.feature_name);
+if(role === 'core') coreF.push(Object.assign({}, f, {role:'core'}));
+else if(role === 'additional'){
+if(selFams.has(sectionToFamily[sec.name])){
+addF.push(Object.assign({}, f, {role:'additional', weight:'1', origWeight:f.weight}));
+}
+}
+});
+if(coreF.length) coreSubs.push({name:sub.name, role:'core', features:coreF});
+if(addF.length) addSubs.push({name:sub.name, role:'additional', features:addF});
+});
+if(coreSubs.length) coreBlocks.push({name:sec.name, role:'core', subs:coreSubs});
+if(addSubs.length) addBlocks.push({name:sec.name, role:'additional', subs:addSubs});
+});
+return coreBlocks.concat(addBlocks);
+}
+function checklistFeaturesFlat(){
+const arr = [];
+categoryChecklist().forEach(sec => sec.subs.forEach(sub => sub.features.forEach(f => arr.push(f))));
+return arr;
+}
+function currentChecklistFeatures(){ return checklistFeaturesFlat(); }
+function scoreTier(percent){
+if(percent > 100) return {cls:'best', label:'Best-in-Class — Exceeds Standards'};
+if(percent >= 90) return {cls:'best', label:'Best-in-Class'};
+if(percent >= 70) return {cls:'excellent', label:'Excellent'};
+if(percent >= 40) return {cls:'good', label:'Good'};
+return {cls:'basic', label:'Basic'};
+}
+const QUALITY_FILL = {basic:'#d6a100', good:'#4a7fc1', excellent:'#6c3ec1', best:'#c47f00'};
+function updateScoreBanner(){
+const banner = document.getElementById('scoreBanner');
+if(!banner) return;
+const feats = checklistFeaturesFlat()
+.map(f=>({key:featureKey(f), w:parseInt(f.weight,10), role:f.role}))
+.filter(x=>!isNaN(x.w));
+const core = feats.filter(x=>x.role === 'core');
+const coreCritical = core.filter(x=>x.w === 10);
+const critTotal = coreCritical.length;
+const critChecked = coreCritical.filter(x=>checkedFeatures.has(x.key)).length;
+const gatePassed = critTotal === 0 || critChecked === critTotal;
+const missing = critTotal - critChecked;
+const gatePct = critTotal ? Math.round((critChecked / critTotal) * 100) : 100;
+const gateCls = gatePassed ? 'ok' : 'miss';
+const gateBadge = critTotal === 0
+? `<span class="gate-badge ok">✓ No critical gate for this category</span>`
+: gatePassed
+? `<span class="gate-badge ok">✓ Passes Review</span>`
+: `<span class="gate-badge miss">⚠ ${missing} Critical feature${missing===1?'':'s'} missing</span>`;
+const gateHtml = `
+<div class="gate-block${gatePassed && critTotal ? ' passed' : ''}">
+<div class="gate-head">
+<span class="gate-title">Minimum Required Features</span>
+${gateBadge}
+</div>
+<div class="gate-bar"><div class="gate-fill ${gateCls}" style="width:${gatePct}%"></div></div>
+<div class="gate-frac">${critChecked} of ${critTotal} Critical (10-pt) core module feature${critTotal===1?'':'s'} covered — required to pass review</div>
+</div>`;
+const denom = core.filter(x=>x.w !== 10).reduce((s,x)=>s+x.w, 0);
+const scored = feats.filter(x=>!(x.role === 'core' && x.w === 10)); // exclude Critical entirely
+const numer = scored.filter(x=>checkedFeatures.has(x.key)).reduce((s,x)=>s+x.w, 0);
+const checkedCount = scored.filter(x=>checkedFeatures.has(x.key)).length;
+const percent = denom ? Math.round((numer / denom) * 100) : 0;
+const tier = scoreTier(percent);
+const barPct = Math.min(percent, 100);
+const qFill = QUALITY_FILL[tier.cls] || '#4a7fc1';
+const qualityLockedMsg = `
+<div class="gate-block quality-block quality-locked">
+<div class="gate-head">
+<span class="gate-title">App Quality Score</span>
+<span class="quality-pct" style="color:var(--ink-3)">Locked</span>
+</div>
+<div class="gate-frac">Complete all Critical (10-pt) core module features to unlock the App Quality Score. Score is still being calculated in the background.</div>
+</div>`;
+const qualityHtml = (critTotal > 0 && !gatePassed) ? qualityLockedMsg : `
+<div class="gate-block quality-block">
+<div class="gate-head">
+<span class="gate-title">App Quality Score</span>
+<span class="quality-pct">${percent}% · ${tier.label}</span>
+</div>
+<div class="gate-bar"><div class="gate-fill" style="width:${barPct}%;background:${qFill}"></div></div>
+<div class="gate-frac">${numer}/${denom} quality points · ${checkedCount} scored feature${checkedCount===1?'':'s'} checked · Critical features excluded${percent>100?' · exceeds standard':''}</div>
+</div>`;
+banner.className = `score-banner ${tier.cls}`;
+banner.innerHTML = gateHtml + qualityHtml;
+}
+function renderGroups(){
+const wrap = document.getElementById('groupList');
+wrap.innerHTML = DATA.groups.map((g,gi)=>{
+const rows = g.typeIds.map(id=>{
+const t = TYPE_BY_ID[id];
+const leaf = t.categoryPath ? t.categoryPath.split('\n')[0].split('>').pop().replace('?','').trim() : '';
+const sel = selectedType===id?' selected':'';
+return `<div class="isv-row${sel}" data-id="${id}" onclick="selectType(${id})">
+<span class="r-name">${esc(t.name)}</span>${leaf?`<span class="r-tag">${esc(leaf)}</span>`:''}
+${t.description?`<div class="r-desc">${esc(t.description)}</div>`:''}
+</div>`;
+}).join('');
+const collapsed = ' collapsed';
+return `<div class="group${collapsed}">
+<div class="group-head" onclick="this.parentElement.classList.toggle('collapsed')">
+<span class="caret">▼</span>
+<span class="g-name">${esc(g.name)}</span>
+<span class="g-count">${g.typeIds.length}</span>
+</div>
+<div class="group-body">${rows}</div>
+</div>`;
+}).join('');
+}
+function selectType(id){
+selectedType = id;
+additionalOn.clear();
+document.querySelectorAll('.isv-row').forEach(r=>r.classList.toggle('selected', +r.dataset.id===id));
+renderModule();
+goStep(2);
+}
+function renderModule(){
+const t = TYPE_BY_ID[selectedType];
+document.getElementById('step2Title').textContent = '2. ' + t.name;
+const SCREENSHOT_BY_ID = {
+0: "screenshots/0.jpg",
+1: "screenshots/1.jpg",
+2: "screenshots/2.jpg",
+3: "screenshots/3.jpg",
+4: "screenshots/4.jpg",
+5: "screenshots/5.jpg",
+6: "screenshots/6.jpg",
+7: "screenshots/7.jpg",
+8: "screenshots/8.jpg",
+9: "screenshots/9.jpg",
+10: "screenshots/10.jpg",
+11: "screenshots/11.jpg",
+12: "screenshots/12.jpg",
+13: "screenshots/13.jpg",
+14: "screenshots/14.jpg",
+15: "screenshots/15.jpg",
+16: "screenshots/16.jpg",
+};
+const shot = document.getElementById('pcShot');
+const fn = SCREENSHOT_BY_ID[t.id];
+shot.src = fn ? fn : '';
+shot.style.display = fn ? 'block' : 'none';
+shot.alt = fn ? `Partner Center category screenshot for ${t.name}` : 'No screenshot available';
+document.getElementById('primaryScopes').innerHTML = t.primaryScopes.length
+? t.primaryScopes.map(s=>`<div class="scope-item">
+<span class="tick">✓</span>
+<div><div class="fam">${esc(s.family)}</div>${s.detail?`<div class="det">${esc(s.detail)}</div>`:''}</div>
+<span class="locktag">Core · Required</span></div>`).join('')
+: '<span class="empty-note">No primary modules listed.</span>';
+const add = document.getElementById('additionalScopes');
+add.innerHTML = t.additionalScopes.length
+? t.additionalScopes.map((s,i)=>{
+const on = additionalOn.has(i)?' on':'';
+return `<div class="toggle-item${on}" onclick="toggleAdd(${i})">
+<span class="box">✓</span>
+<div><div class="fam">${esc(s.family)}</div>${s.detail?`<div class="det">${esc(s.detail)}</div>`:''}</div>
+<span class="plus">Optional · +1 call</span></div>`;
+}).join('')
+: '<span class="empty-note">No additional modules available for this system type — the module is fixed.</span>';
+updateCounter();
+}
+function toggleAdd(i){
+additionalOn.has(i)?additionalOn.delete(i):additionalOn.add(i);
+document.querySelectorAll('#additionalScopes .toggle-item')[i].classList.toggle('on', additionalOn.has(i));
+updateCounter();
+}
+function updateCounter(){
+const t = TYPE_BY_ID[selectedType];
+const base = (t.primaryScopes || []).length, addN = additionalOn.size;
+const total = base + addN;
+const el = document.getElementById('cpNum');
+el.textContent = total;
+el.classList.add('bump'); setTimeout(()=>el.classList.remove('bump'),190);
+document.getElementById('cpBase').textContent = base;
+document.getElementById('cpAdd').textContent = addN;
+}
+function activeSectionNames(){
+const t = TYPE_BY_ID[selectedType];
+const names = new Set(DATA.baselineSections);
+names.add('SELLER SUPPORT');
+names.add('SELLER SUPPORT');
+names.add('SHOP MANAGEMENT');
+const addFam = fam => (DATA.familyToSections[fam]||[]).forEach(s=>names.add(s));
+t.primaryScopes.forEach(s=>addFam(s.family));
+[...additionalOn].forEach(i=>addFam(t.additionalScopes[i].family));
+return names;
+}
+function renderChecklist(){
+const secs = categoryChecklist();
+const tierCounts = {critical:0, high:0, medium:0, nice:0, tbc:0};
+secs.forEach(s=>s.subs.forEach(sub=>sub.features.forEach(f=>{ tierCounts[weightTier(f.weight)] = (tierCounts[weightTier(f.weight)] || 0) + 1; })));
+const allTierCount = Object.values(tierCounts).reduce((sum, n) => sum + n, 0);
+document.getElementById('legend').innerHTML = `
+<button type="button" class="t all-pill${activeWeightFilter==='all'?' active':''}" data-filter="all" onclick="toggleWeightFilter('all')">All <span class="cnt">${allTierCount}</span></button>
+<button type="button" class="t${activeWeightFilter==='critical'?' active':''}" data-filter="critical" onclick="toggleWeightFilter('critical')"><span class="sw" style="background:var(--w10-bg)"></span>Critical <span class="cnt">${tierCounts.critical}</span></button>
+<button type="button" class="t${activeWeightFilter==='high'?' active':''}" data-filter="high" onclick="toggleWeightFilter('high')"><span class="sw" style="background:var(--w3-bg)"></span>High Impact <span class="cnt">${tierCounts.high}</span></button>
+<button type="button" class="t${activeWeightFilter==='medium'?' active':''}" data-filter="medium" onclick="toggleWeightFilter('medium')"><span class="sw" style="background:var(--w2-bg)"></span>Medium Impact <span class="cnt">${tierCounts.medium}</span></button>
+<button type="button" class="t${activeWeightFilter==='nice'?' active':''}" data-filter="nice" onclick="toggleWeightFilter('nice')"><span class="sw" style="background:var(--w1-bg)"></span>Nice-to-have (NTH) <span class="cnt">${tierCounts.nice}</span></button>`;
+const flat = checklistFeaturesFlat();
+const coreFeats = flat.filter(f => f.role === 'core');
+const addFeats = flat.filter(f => f.role === 'additional');
+const coreCount = coreFeats.length;
+const addCount = addFeats.length;
+const critCount = coreFeats.filter(f => parseInt(f.weight, 10) === 10).length;
+const summaryEl = document.getElementById('summary');
+if(summaryEl){
+summaryEl.style.display = 'flex';
+summaryEl.innerHTML = `
+<div class="s"><div class="v">${coreCount}${addCount ? ' <span style="font-size:16px;font-weight:700;color:var(--w1-ink,#595959)">+' + addCount + '</span>' : ''}</div><div class="k">Core module features${addCount ? ' (+additional)' : ''}</div></div>
+<div class="s blue"><div class="v">${critCount}</div><div class="k">Minimum Required Features (10-pt core)</div></div>`;
+}
+const t = TYPE_BY_ID[selectedType];
+const calls = coreModuleCalls(t);
+const totalCalls = calls.length;
+document.getElementById('step3Hint').textContent = `${t.name}`;
+document.getElementById('checkpointBanner').innerHTML = `
+<div class="top">Checkpoint call planning</div>
+<div class="calls">${totalCalls} checkpoint call${totalCalls === 1 ? '' : 's'} required</div>
+<ul class="checkpoint-list">
+${calls.map((name, i) => `<li><strong>Call ${i + 1} — ${esc(name)} review</strong></li>`).join('')}
+</ul>
+<div class="cta">Please contact your CSM to schedule your ${totalCalls} checkpoint call${totalCalls === 1 ? '' : 's'} before proceeding to development.</div>`;
+document.getElementById('note').textContent = DATA.checklistNote || '';
+const area = document.getElementById('checklistArea');
+if(!secs.length){ area.innerHTML='<div class="placeholder">No feature sections mapped to the selected modules.</div>'; return; }
+area.innerHTML = secs.map(sec=>{
+const isAdd = sec.role === 'additional';
+let body = `<tr class="sec-hdr"><td colspan="5">${esc(sec.name)}${isAdd?' <span style="opacity:.75;font-weight:600">— Additional upside</span>':''}</td></tr>`;
+sec.subs.forEach(sub=>{
+body += `<tr class="sub-hdr">
+<td class="c-check c-center">Done</td>
+<td class="c-feat">${esc(sub.name)}</td>
+<td class="c-w c-center">Weight</td>
+<td class="c-m c-center">Markets</td>
+<td class="c-g c-center">Solution Guide</td></tr>`;
+sub.features.forEach(f=>{
+const key = featureKey(f);
+const checked = checkedFeatures.has(key);
+const tier = weightTier(f.weight);
+const hidden = activeWeightFilter !== 'all' && tier !== activeWeightFilter;
+body += `<tr class="data${checked?' checked':''}${hidden?' hidden-by-filter':''}" data-tier="${tier}" data-key="${esc(key)}">
+<td class="c-check"><input class="feature-check" type="checkbox" ${checked?'checked':''} onchange="toggleFeatureCheck(this.closest('tr').dataset.key, this.checked)" aria-label="Mark ${esc(f.feature_name)} as complete" /></td>
+<td class="c-feat">${esc(f.feature_name)}</td>
+<td class="c-w" style="${weightCellStyle(f.weight)}">${esc(f.weight)||'—'}</td>
+<td class="c-m">${esc(displayMarkets(f.markets))||'—'}</td>
+<td class="c-g">${renderSolutionGuideCell(f)}</td></tr>`;
+});
+});
+const tag = isAdd
+? `<div class="scope-tag additional">✦ Additional Module</div><div class="scope-note">+ Additional module — optional; shown only because you selected it in Step 2. Every feature here counts as a flat Nice-to-have (NTH) (+1) toward App Quality.</div>`
+: `<div class="scope-tag core">● Core Module</div>`;
+return `<div class="ck-block${isAdd?' additional-block':''}">${tag}<table class="ck${isAdd?' additional-module':''}"><tbody>${body}</tbody></table></div>`;
+}).join('');
+updateScoreBanner();
+setWeightFilter(activeWeightFilter);
+}
+function notifyEmbedHeight(){
+const h = Math.max(
+document.documentElement.scrollHeight,
+document.body.scrollHeight,
+document.querySelector('.doc') ? document.querySelector('.doc').scrollHeight : 0
+);
+try { window.parent && window.parent.postMessage({type:'html5-block-resize',height:h}, '*'); } catch(e) {}
+try { window.parent && window.parent.postMessage({type:'resize',height:h}, '*'); } catch(e) {}
+try { window.dispatchEvent(new Event('resize')); } catch(e) {}
+}
+function resetStepTop(n){
+const panel = document.getElementById('step' + n);
+const target = panel ? (panel.querySelector('.sec-h') || panel) : null;
+try { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch(e) {}
+try { window.scrollTo({top:0,left:0,behavior:'auto'}); } catch(e) { try { window.scrollTo(0,0); } catch(_) {} }
+if(target){
+  try { target.setAttribute('tabindex','-1'); target.focus({preventScroll:false}); } catch(e) { try { target.focus(); } catch(_) {} }
+}
+try { window.parent && window.parent.postMessage({type:'html5-block-scroll-to-top'}, '*'); } catch(e) {}
+try { window.parent && window.parent.postMessage({type:'scrollToTop'}, '*'); } catch(e) {}
+}
+function goStep(n){
+if(n===3 && selectedMarkets.size === 0){
+document.getElementById('marketValidation').classList.remove('hidden');
+notifyEmbedHeight();
+return;
+}
+document.getElementById('docLead').classList.toggle('hidden', n !== 1);
+[1,2,3].forEach(i=>{
+document.getElementById('step'+i).classList.toggle('hidden', i!==n);
+const s = document.getElementById('st'+i);
+s.classList.toggle('active', i===n);
+s.classList.toggle('done', i<n);
+});
+if(n===3) renderChecklist();
+setTimeout(()=>{ notifyEmbedHeight(); if(n===3) resetStepTop(n); }, 0);
+setTimeout(()=>{ notifyEmbedHeight(); if(n===3) resetStepTop(n); }, 80);
+setTimeout(()=>{ notifyEmbedHeight(); if(n===3) resetStepTop(n); }, 250);
+}
+if('ResizeObserver' in window){
+new ResizeObserver(()=>notifyEmbedHeight()).observe(document.body);
+}
+window.addEventListener('load', notifyEmbedHeight);
+renderGroups();
+notifyEmbedHeight();
+if(DATA.sourceDoc){
+const sourceUrl = typeof DATA.sourceDoc === 'string' ? DATA.sourceDoc : (DATA.sourceDoc.wiki_url || '');
+if(sourceUrl){
+document.getElementById('docMeta').innerHTML = `TikTok Shop ISV Onboarding · derived from the <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">Partner Feature List &amp; Tracker</a>`;
+document.getElementById('footer').innerHTML = `Source: <a href="${esc(sourceUrl)}" target="_blank" rel="noopener">Partner Feature List &amp; Tracker ↗</a>`;
+}
+}
+</script>
+</body>
+</html>
