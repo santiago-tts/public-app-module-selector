@@ -170,6 +170,7 @@ margin-right:0;
 .info-banner .checkpoint-list li strong{font-weight:700}
 .ck-block.hidden-by-filter{display:none}
 .note{font-size:13px;color:var(--ink-2);margin-bottom:8px;background:#fafbfc;border:1px solid var(--line-soft);border-radius:8px;padding:12px 14px}
+.note a{color:var(--accent);font-weight:700;text-decoration:underline}
 table.ck{width:100%;border-collapse:collapse;margin-bottom:26px;font-size:13px}
 table.ck td,table.ck th{border:1px solid #000;padding:7px 10px;vertical-align:top}
 table.ck .sec-hdr td{background:var(--hdr-blue);font-weight:800;text-align:center;font-size:13.5px;letter-spacing:.3px;text-transform:uppercase}
@@ -648,19 +649,18 @@ document.getElementById('checkpointBanner').innerHTML = `
 ${calls.map((name, i) => `<li><strong>Call ${i + 1} — ${esc(name)} review</strong></li>`).join('')}
 </ul>
 <div class="cta">Please contact your CSM to schedule your ${totalCalls} checkpoint call${totalCalls === 1 ? '' : 's'} before proceeding to development.</div>`;
-document.getElementById('note').textContent = DATA.checklistNote || '';
+document.getElementById('note').innerHTML = 'For integration solution guides to build these features, refer back to the <a href="https://bytedance.sg.larkoffice.com/docx/YTAWdulqPooEcjxfzF2lLaPmgrg" target="_blank" rel="noopener noreferrer">Public App Development Guide</a>.';
 const area = document.getElementById('checklistArea');
 if(!secs.length){ area.innerHTML='<div class="placeholder">No feature sections mapped to the selected modules.</div>'; return; }
 area.innerHTML = secs.map(sec=>{
 const isAdd = sec.role === 'additional';
-let body = `<tr class="sec-hdr"><td colspan="5">${esc(sec.name)}${isAdd?' <span style="opacity:.75;font-weight:600">— Additional upside</span>':''}</td></tr>`;
+let body = `<tr class="sec-hdr"><td colspan="4">${esc(sec.name)}${isAdd?' <span style="opacity:.75;font-weight:600">— Additional upside</span>':''}</td></tr>`;
 sec.subs.forEach(sub=>{
 body += `<tr class="sub-hdr">
 <td class="c-check c-center">Done</td>
 <td class="c-feat">${esc(sub.name)}</td>
 <td class="c-w c-center">Weight</td>
-<td class="c-m c-center">Markets</td>
-<td class="c-g c-center">Solution Guide</td></tr>`;
+<td class="c-m c-center">Markets</td></tr>`;
 sub.features.forEach(f=>{
 const key = featureKey(f);
 const checked = checkedFeatures.has(key);
@@ -670,8 +670,7 @@ body += `<tr class="data${checked?' checked':''}${hidden?' hidden-by-filter':''}
 <td class="c-check"><input class="feature-check" type="checkbox" ${checked?'checked':''} onchange="toggleFeatureCheck(this.closest('tr').dataset.key, this.checked)" aria-label="Mark ${esc(f.feature_name)} as complete" /></td>
 <td class="c-feat">${esc(f.feature_name)}</td>
 <td class="c-w" style="${weightCellStyle(f.weight)}">${esc(f.weight)||'—'}</td>
-<td class="c-m">${esc(displayMarkets(f.markets))||'—'}</td>
-<td class="c-g">${renderSolutionGuideCell(f)}</td></tr>`;
+<td class="c-m">${esc(displayMarkets(f.markets))||'—'}</td></tr>`;
 });
 });
 const tag = isAdd
